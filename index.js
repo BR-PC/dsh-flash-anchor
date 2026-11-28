@@ -653,6 +653,14 @@ class SearchIndex {
     const cached = this.surfaces.get(record.header.id)
     if (!cached) return 'missing'
     if (cached.error) return Date.now() < Number(cached.retryAt || 0) ? 'fresh' : 'stale'
+    // A session with events but zero docs is a failed read, not an empty
+    // session. Treat it as stale so the next search rebuilds it instead of
+    // answering "no matches" forever (this is what made a live session
+    // unsearchable even with filters and no keyword).
+    const docCount = Array.isArray(cached.docs) ? cached.docs.length : Number(cached.docCount) || 0
+    if (docCount === 0 && Number(cached.seq) > 0) {
+      return Date.now() - Number(cached.builtAt || 0) > 5_000 ? 'stale' : 'fresh'
+    }
     if (!record.live) return 'fresh'
     const live = this.optionalSessions()?.get(record.header.id)
     if (!live) return 'fresh'
