@@ -614,7 +614,8 @@ class SearchIndex {
   setPanelOpen(open) {
     this.openClients = open ? this.openClients + 1 : Math.max(0, this.openClients - 1)
     if (open) this.lastPanelAt = Date.now()
-    if (this.openClients > 0) this.startWarm()
+    // Opening the panel must not start a full warm pass: each miss parses a
+    // large shard synchronously and stalls the transcript behind the panel.
   }
 
   /** Any request from the panel proves somebody is still looking. */
@@ -890,9 +891,7 @@ class SearchIndex {
       await this.store.logError('bootstrap', error)
     } finally {
       this.bootstrapDone = true
-      // The panel may already be waiting for a workspace list that needed the
-      // session table this bootstrap just loaded.
-      if (this.panelActive()) this.startWarm()
+      // Bootstrap must not warm the corpus; searches mount what they need.
     }
   }
 
@@ -1653,11 +1652,16 @@ class SearchIndex {
           live: meta.record.live === true,
           count: 0,
           best: 0,
+          newest: 0,
+          oldest: Number.POSITIVE_INFINITY,
         }
         perSession.set(meta.sessionId, bucket)
       }
       bucket.count += 1
       if (match.score > bucket.best) bucket.best = match.score
+      const hitTime = Number(meta.doc.time) || 0
+      if (hitTime > bucket.newest) bucket.newest = hitTime
+      if (hitTime < bucket.oldest) bucket.oldest = hitTime
     }
 
     const compare = (left, right) => {
@@ -1678,9 +1682,12 @@ class SearchIndex {
         score: match.score,
       }),
     )
+    // Time order is the order of the hits, not of the Session that contains
+    // them: a new Session with an old hit must not outrank an older Session
+    // with a fresh hit.
     const sessions = [...perSession.values()].sort((a, b) => {
-      if (sort === 'time') return b.createdAt - a.createdAt || b.best - a.best
-      if (sort === 'time-asc') return a.createdAt - b.createdAt || b.best - a.best
+      if (sort === 'time') return b.newest - a.newest || b.createdAt - a.createdAt || b.best - a.best
+      if (sort === 'time-asc') return a.oldest - b.oldest || a.createdAt - b.createdAt || b.best - a.best
       return b.best - a.best || b.createdAt - a.createdAt
     })
 
