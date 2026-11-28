@@ -532,7 +532,7 @@ window.__ModuleLoader__.load({
    re-render an offscreen buffer on every frame and is the single biggest
    cause of dropped frames while this dialog is open. */
 .ds-backdrop{position:absolute;inset:0;background:radial-gradient(1100px 720px at 18% 8%,rgba(14,165,233,.16),transparent 62%),radial-gradient(900px 640px at 86% 92%,rgba(37,99,235,.12),transparent 60%),rgba(6,9,16,.72);animation:ds-fade .18s ease}
-.ds-modal{position:relative;isolation:isolate;contain:layout paint;will-change:transform;display:flex;flex-direction:column;width:min(1200px,94vw);height:min(860px,92vh);border-radius:26px;overflow:hidden;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l2,#8ea0c0) 48%,transparent);/* Opaque on purpose: even 2% transparency makes Chromium blend this
+.ds-modal{position:relative;isolation:isolate;contain:layout paint;will-change:transform;animation:ds-fade .14s ease;display:flex;flex-direction:column;width:min(1200px,94vw);height:min(860px,92vh);border-radius:26px;overflow:hidden;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l2,#8ea0c0) 48%,transparent);/* Opaque on purpose: even 2% transparency makes Chromium blend this
    1200x860 surface with the backdrop on every frame while the list scrolls,
    and a 120px-blur shadow adds a second large layer. Cost without benefit. */
   background:var(--dsw-alias-bg-overlay,#121620);box-shadow:0 30px 70px rgba(8,12,22,.34),0 2px 8px rgba(8,12,22,.18);contain:layout paint style;animation:ds-pop .22s cubic-bezier(.2,.85,.25,1)}
@@ -572,7 +572,7 @@ window.__ModuleLoader__.load({
 .ds-statusbar-bar span{display:block;height:100%;background:linear-gradient(90deg,#0ea5e9,#06b6d4);transition:width .25s ease}
 .ds-main{padding-bottom:34px}
 .ds-deck-scroll{padding-bottom:30px}
-.ds-side{width:312px;flex:none;height:100%;min-height:0;display:flex;flex-direction:column;gap:0;padding:16px 14px 12px;overflow:auto;overscroll-behavior:contain;border-right:1px solid color-mix(in srgb,var(--dsw-alias-label-secondary,#98a6bf) 24%,transparent);box-shadow:inset -14px 0 22px -24px rgba(8,12,22,.45);background:linear-gradient(180deg,color-mix(in srgb,var(--dsw-alias-bg-layer-1,#10141c) 38%,transparent),color-mix(in srgb,var(--dsw-alias-bg-base,#0b0f18) 18%,transparent))}
+.ds-side{width:312px;flex:none;height:100%;min-height:0;display:flex;flex-direction:column;gap:0;padding:16px 14px 12px;overflow:auto;overscroll-behavior:contain;contain:layout paint;will-change:scroll-position;border-right:1px solid color-mix(in srgb,var(--dsw-alias-label-secondary,#98a6bf) 24%,transparent);box-shadow:inset -14px 0 22px -24px rgba(8,12,22,.45);background:linear-gradient(180deg,color-mix(in srgb,var(--dsw-alias-bg-layer-1,#10141c) 38%,transparent),color-mix(in srgb,var(--dsw-alias-bg-base,#0b0f18) 18%,transparent))}
 .ds-section{margin-bottom:13px}
 .ds-section + .ds-section{border-top:1px solid color-mix(in srgb,var(--dsw-alias-label-secondary,#98a6bf) 15%,transparent);padding-top:11px}
 .ds-history{border:1px solid color-mix(in srgb,var(--dsw-alias-label-secondary,#98a6bf) 18%,transparent);box-shadow:0 1px 2px rgba(8,12,22,.05),0 12px 26px -20px rgba(8,12,22,.4)}
@@ -592,10 +592,10 @@ window.__ModuleLoader__.load({
 .ds-input::placeholder{color:color-mix(in srgb,var(--dsw-alias-label-secondary,#98a6bf) 78%,transparent)}
 .ds-input:focus{border-color:color-mix(in srgb,var(--dsw-alias-brand-primary,#0ea5e9) 65%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--dsw-alias-brand-primary,#0ea5e9) 18%,transparent)}
 .ds-hint{margin-top:6px;font-size:11px;line-height:1.55;color:color-mix(in srgb,var(--dsw-alias-label-secondary,#98a6bf) 88%,transparent)}
-.ds-picker{margin-top:8px;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l1,#7f8da8) 32%,transparent);border-radius:12px;background:color-mix(in srgb,var(--dsw-alias-bg-base,#0b0f18) 34%,transparent);overflow:hidden}
+.ds-picker{margin-top:8px;contain:content;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l1,#7f8da8) 32%,transparent);border-radius:12px;background:color-mix(in srgb,var(--dsw-alias-bg-base,#0b0f18) 34%,transparent);overflow:hidden}
 .ds-picker-head{padding:8px;border-bottom:1px solid color-mix(in srgb,var(--dsw-alias-border-l1,#7f8da8) 26%,transparent)}
-.ds-picker-list{max-height:174px;overflow:auto;padding:4px}
-.ds-picker-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:7px 8px;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary,#e8ecf5);text-align:left;cursor:pointer}
+.ds-picker-list{max-height:174px;overflow:auto;padding:4px;contain:content;overscroll-behavior:contain}
+.ds-picker-item{content-visibility:auto;contain-intrinsic-size:44px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:7px 8px;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary,#e8ecf5);text-align:left;cursor:pointer}
 .ds-picker-item:hover{background:color-mix(in srgb,var(--dsw-alias-label-secondary,#98a6bf) 12%,transparent)}
 .ds-picker-item.is-active{background:color-mix(in srgb,var(--dsw-alias-brand-primary,#0ea5e9) 18%,transparent);box-shadow:inset 2px 0 0 var(--dsw-alias-brand-primary,#0ea5e9)}
 .ds-picker-title{width:100%;font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
