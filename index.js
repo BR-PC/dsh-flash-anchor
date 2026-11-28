@@ -1845,7 +1845,23 @@ class SearchIndex {
         fullEvents && fullEvents.length > surfaceEvents.length
           ? { ...snapshot, events: fullEvents, surfaceSeqs: new Set(surfaceEvents.map((event) => Number(event.seq))) }
           : snapshot
-      const built = buildSurfaceDocs(source, record)
+      let built = buildSurfaceDocs(source, record)
+      // A live Session's surface can be empty while its log already has events
+      // (this is exactly the "events but zero docs" index). Replaying the raw
+      // log is the fallback; without it the session stays unsearchable forever.
+      if (built.docs.length === 0 && Number(snapshot.capturedThroughSeq) > 0) {
+        const full = await this.readFullEvents(id)
+        if (Array.isArray(full) && full.length > 0) {
+          const replay = buildSurfaceDocs(
+            { events: full, capturedThroughSeq: Number(snapshot.capturedThroughSeq) || undefined },
+            record,
+          )
+          if (replay.docs.length > 0) {
+            built = replay
+            this.noteIndexEvent('replay-fallback', { id, docs: replay.docs.length })
+          }
+        }
+      }
       built.seq = liveSeq ?? (snapshot.capturedThroughSeq == null ? undefined : Number(snapshot.capturedThroughSeq))
       built.builtAt = Date.now()
       built.compactChecked = true

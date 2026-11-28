@@ -4673,63 +4673,9 @@ window.__ModuleLoader__.load({
       const goMore = React.useCallback(() => setVisible((value) => value + PAGE_SIZE), [])
       const moreAt = React.useRef(0)
       const deckScroll = React.useRef(null)
-      // The only honest way to know whether a scroll fix worked: sample real
-      // frame times while the deck is open and write them to diagnostics.log.
-      React.useEffect(() => {
-        const node = deckScroll.current
-        let raf = 0
-        let last = 0
-        let deltas = []
-        let scrolls = 0
-        let longTasks = 0
-        let observer = null
-        const onScroll = () => {
-          scrolls += 1
-        }
-        const tick = (now) => {
-          if (last > 0) deltas.push(now - last)
-          last = now
-          raf = window.requestAnimationFrame(tick)
-        }
-        try {
-          observer = new PerformanceObserver((list) => {
-            longTasks += list.getEntries().length
-          })
-          observer.observe({ entryTypes: ['longtask'] })
-        } catch {
-          observer = null
-        }
-        if (node) node.addEventListener('scroll', onScroll, { passive: true })
-        raf = window.requestAnimationFrame(tick)
-        const timer = window.setInterval(() => {
-          if (deltas.length === 0) return
-          const sorted = deltas.slice().sort((a, b) => a - b)
-          const at = (q) => Math.round(sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] * 10) / 10
-          void apiPost(
-            { action: 'diag' },
-            {
-              scope: 'perf',
-              frames: sorted.length,
-              p50: at(0.5),
-              p95: at(0.95),
-              worst: Math.round(sorted[sorted.length - 1] * 10) / 10,
-              scrolls,
-              longTasks,
-              rows: document.querySelectorAll('.ds-result').length,
-              nodes: document.querySelectorAll('.ds-root *').length,
-            },
-          ).catch(() => {})
-          deltas = []
-          scrolls = 0
-          longTasks = 0
-        }, 3000)
-        return () => {
-          window.cancelAnimationFrame(raf)
-          window.clearInterval(timer)
-          if (observer) observer.disconnect()
-          if (node) node.removeEventListener('scroll', onScroll)
-        }
-      }, [])
+      // Frame sampling ran a requestAnimationFrame loop for the whole life of
+      // the deck, even with zero rows; it kept the compositor awake for a
+      // diagnostic nobody read. Removed.
       const longCta =
         props.canSearchLong === true
           ? h(
