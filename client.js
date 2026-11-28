@@ -531,11 +531,11 @@ window.__ModuleLoader__.load({
 /* No backdrop-filter anywhere: a full-viewport blur forces the compositor to
    re-render an offscreen buffer on every frame and is the single biggest
    cause of dropped frames while this dialog is open. */
-.ds-backdrop{position:absolute;inset:0;background:radial-gradient(1100px 720px at 18% 8%,rgba(14,165,233,.16),transparent 62%),radial-gradient(900px 640px at 86% 92%,rgba(37,99,235,.12),transparent 60%),rgba(6,9,16,.72);animation:ds-fade .18s ease}
-.ds-modal{position:relative;isolation:isolate;contain:layout paint;will-change:transform;animation:ds-fade .14s ease;display:flex;flex-direction:column;width:min(1200px,94vw);height:min(860px,92vh);border-radius:26px;overflow:hidden;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l2,#8ea0c0) 48%,transparent);/* Opaque on purpose: even 2% transparency makes Chromium blend this
+.ds-backdrop{position:absolute;inset:0;background:radial-gradient(1100px 720px at 18% 8%,rgba(14,165,233,.16),transparent 62%),radial-gradient(900px 640px at 86% 92%,rgba(37,99,235,.12),transparent 60%),rgba(6,9,16,.72)}
+.ds-modal{position:relative;isolation:isolate;contain:layout paint;will-change:transform;display:flex;flex-direction:column;width:min(1200px,94vw);height:min(860px,92vh);border-radius:26px;overflow:hidden;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l2,#8ea0c0) 48%,transparent);/* Opaque on purpose: even 2% transparency makes Chromium blend this
    1200x860 surface with the backdrop on every frame while the list scrolls,
    and a 120px-blur shadow adds a second large layer. Cost without benefit. */
-  background:var(--dsw-alias-bg-overlay,#121620);box-shadow:0 30px 70px rgba(8,12,22,.34),0 2px 8px rgba(8,12,22,.18);contain:layout paint style;animation:ds-pop .22s cubic-bezier(.2,.85,.25,1)}
+  background:var(--dsw-alias-bg-overlay,#121620);box-shadow:0 30px 70px rgba(8,12,22,.34),0 2px 8px rgba(8,12,22,.18);contain:layout paint style}
 /* Blur is opt-in: the slider starts at 0 and a non-zero value is the only way
    the compositor pays for it. */
 .ds-root.is-blurred .ds-modal{backdrop-filter:blur(var(--ds-blur,16px)) saturate(1.2)}
@@ -619,7 +619,7 @@ window.__ModuleLoader__.load({
 .ds-log-path{margin-top:7px;padding:6px 8px;border-radius:7px;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l1,#7f8da8) 30%,transparent);background:color-mix(in srgb,var(--dsw-alias-bg-base,#0b0f18) 34%,transparent);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:9.5px;line-height:1.45;color:var(--dsw-alias-label-secondary,#98a6bf);word-break:break-all;user-select:text}
 .ds-privacy{display:flex;align-items:center;gap:5px;margin-top:7px;font-size:10px;color:var(--dsw-alias-state-success-primary,#34d399)}
 .ds-main{position:relative;flex:1;min-width:0;overflow:auto;padding:28px 30px;contain:layout paint;will-change:scroll-position}
-.ds-welcome{max-width:760px;margin:2.5vh auto 0;display:flex;flex-direction:column;gap:18px;animation:ds-rise .35s ease}
+.ds-welcome{max-width:760px;margin:2.5vh auto 0;display:flex;flex-direction:column;gap:18px}
 .ds-hero{font-size:clamp(26px,2.5vw,38px);line-height:1.12;font-weight:750;letter-spacing:-.9px;background:linear-gradient(110deg,var(--dsw-alias-label-primary,#e8ecf5) 16%,color-mix(in srgb,var(--dsw-alias-brand-primary,#0ea5e9) 78%,#fff) 62%,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ds-hero-sub{max-width:620px;font-size:13px;line-height:1.8;color:var(--dsw-alias-label-secondary,#98a6bf)}
 .ds-hero-chips{display:flex;flex-wrap:wrap;gap:7px}
@@ -638,7 +638,7 @@ window.__ModuleLoader__.load({
 .ds-history-remove:hover{background:color-mix(in srgb,var(--dsw-alias-label-secondary,#98a6bf) 16%,transparent);color:var(--dsw-alias-state-error-primary,#e5534b)}
 .ds-history-chip:hover{color:var(--dsw-alias-label-primary,#e8ecf5);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary,#0ea5e9) 45%,transparent)}
 .ds-empty-history{font-size:10.5px;color:color-mix(in srgb,var(--dsw-alias-label-secondary,#98a6bf) 80%,transparent)}
-.ds-deck{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;border-radius:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l2,#8ea0c0) 45%,transparent);background:var(--dsw-alias-bg-overlay,#121620);box-shadow:none;contain:layout paint style;animation:ds-deck .28s cubic-bezier(.2,.85,.25,1)}
+.ds-deck{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;border-radius:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l2,#8ea0c0) 45%,transparent);background:var(--dsw-alias-bg-overlay,#121620);box-shadow:none;contain:layout paint style}
 .ds-deck-head{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid color-mix(in srgb,var(--dsw-alias-border-l1,#7f8da8) 30%,transparent)}
 .ds-back{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:9px;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l1,#7f8da8) 34%,transparent);background:color-mix(in srgb,var(--dsw-alias-bg-base,#0b0f18) 24%,transparent);color:var(--dsw-alias-label-secondary,#98a6bf);font:inherit;font-size:11px;cursor:pointer;white-space:nowrap}
 .ds-back:hover{color:var(--dsw-alias-label-primary,#e8ecf5);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary,#0ea5e9) 45%,transparent)}
