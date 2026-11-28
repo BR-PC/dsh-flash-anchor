@@ -1514,7 +1514,13 @@ class SearchIndex {
     let budget = SEARCH_BUDGET_MS
     let inlineReads = 0
     for (const record of targets) {
-      if (this.surfaceState(record) !== 'missing') continue
+      const state = this.surfaceState(record)
+      const cached = this.surfaces.get(record.header.id)
+      const emptyCached =
+        cached &&
+        (Array.isArray(cached.docs) ? cached.docs.length : Number(cached.docCount) || 0) === 0 &&
+        Number(cached.seq) > 0
+      if (state !== 'missing' && !emptyCached) continue
       if (inlineReads >= 6 || budget <= 0) break
       const before = Date.now()
       await this.ensureSurface(record)
@@ -1817,8 +1823,10 @@ class SearchIndex {
       // A failed read leaves an error shell. Treating it as "unchanged" hid
       // that session until the plugin reloaded; retry it with backoff instead.
       if (cached.error && Date.now() < Number(cached.retryAt || 0)) return cached
+      const cachedDocs = Array.isArray(cached.docs) ? cached.docs.length : Number(cached.docCount) || 0
+      const emptyCached = cachedDocs === 0 && Number(cached.seq) > 0
       const unchanged =
-        !cached.error && (!record.live || (liveSeq !== undefined && cached.seq === liveSeq))
+        !cached.error && !emptyCached && (!record.live || (liveSeq !== undefined && cached.seq === liveSeq))
       if (unchanged) {
         // A shell looks "fresh" by its seq but holds no documents; mount it so
         // the caller (and the corpus) sees the real content.
@@ -1849,7 +1857,8 @@ class SearchIndex {
       // A live Session's surface can be empty while its log already has events
       // (this is exactly the "events but zero docs" index). Replaying the raw
       // log is the fallback; without it the session stays unsearchable forever.
-      if (built.docs.length === 0 && Number(snapshot.capturedThroughSeq) > 0) {
+      const knownSeq = Number(liveSeq ?? (cached && cached.seq) ?? snapshot.capturedThroughSeq) || 0
+      if (built.docs.length === 0 && knownSeq > 0) {
         const full = await this.readFullEvents(id)
         if (Array.isArray(full) && full.length > 0) {
           const replay = buildSurfaceDocs(
