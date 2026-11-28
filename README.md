@@ -1,6 +1,6 @@
 # FlashAnchor / 闪电锚点
 
-[![Release](https://img.shields.io/badge/release-v2.0.0-a969a45)](https://github.com/BR-PC/dsh-flash-anchor/releases)
+[![Release](https://img.shields.io/badge/release-v2.0.1-0ea5e9)](https://github.com/BR-PC/dsh-flash-anchor/releases/tag/v2.0.1)
 [![License](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-DSH%20Desktop%20%C2%B7%20DSH%20Web-6366f1)](https://github.com/BR-PC/dsh-flash-anchor)
 [![CI](https://github.com/BR-PC/dsh-flash-anchor/actions/workflows/ci.yml/badge.svg)](https://github.com/BR-PC/dsh-flash-anchor/actions/workflows/ci.yml)
@@ -26,6 +26,7 @@
 | [v1.8.2](https://github.com/BR-PC/dsh-flash-anchor/releases/tag/v1.8.2) | 修正类型分类：技能目录、运行时/时间快照、压缩检查点、审批提示等**上下文注入**不再算“输入正文”，独立为「上下文注入」；面板改为完全不透明；最近搜索改为卡片并加大字号 |
 | [v1.9.0](https://github.com/BR-PC/dsh-flash-anchor/releases/tag/v1.9.0) | **滚动不再掉帧**（离屏行跳过布局绘制、结果行记忆化、触底翻页限流）；**文档地址稳定**（`chunk: null` 与第 0 片的有意折叠写进契约测试，`INDEX_VERSION` 6）；**归档会话真正退出检索**（归档集合改从 Workspace 控制器的 follow 流读取——旧代码读的 `workspaceRegistry.archivedSessionIds` 字段根本不存在，过滤一直是空操作——并监听归档/取消归档事件，归档瞬间从列表/语料/历史/缓存页消失，同时删普通分片与长文分片、启动清扫无主长文分片）；**工作区真正决定会话候选**（cwd 规范化后与 Host 搜索同口径，切换工作区清掉不属于它的已选会话，失效工作区记忆自动清除）；**历史按关键词成行**、旧筛选集页面保留给「计算后置」；**索引面板可读性**（表头与行共用列宽定义、表头紧贴列表、事件日志限高可滚可清、进度条只在有进度时出现）；**长文索引**（显式重建改为强制全量并支持排队、新增长文列与合计、说明长文是什么、清空回报条数）；**导出**（结果逐条勾选/全选后只导出选中，提示与 Markdown 头部写明「附件只列文件名与路径、不含文件本体」）；CI 单一入口 `node run-tests.mjs`，契约测试补齐归档、工作区级联、地址稳定性、hook 解构、索引面板（20 套件） |
 | [v2.0.0](https://github.com/BR-PC/dsh-flash-anchor/releases/tag/v2.0.0) | **索引不再全量进内存**：清单只存路由元数据（cwd/类型/字符数），分片按筛选**按需挂载**、LRU 卸载；**筛选变化即预取**（300ms 防抖、可取消、进度显示在右侧状态栏），面板打开时按上次筛选预载而不是全量；搜索**绝不等解压**，未命中预取的分片内联挂载并记 `prefetch-miss`。**Worker 零拷贝**：不再 `postMessage` 语料，改为把分片文件路径交给 worker 自己读（实测 4 线程内存 +253MB → +112MB，结果与单线程完全一致）；正文搜索默认单线程，池改为手动可选。**整页缓存**：同条件重复搜索 36ms → 0.6ms（×120）。状态栏、预取未跟上事件、清理不渲染的外观死代码。 |
+| [v2.0.1](https://github.com/BR-PC/dsh-flash-anchor/releases/tag/v2.0.1) | **搜索自愈**：索引里 `seq > 0` 但正文为 0 的会话不再算最新，搜索时强制重建；`readSurface` 为空时回放原始日志，修复新会话/长会话“指定会话 0 条、空关键词也 0 条”。**作用域**：指定会话不再被 workspace chip 过滤。**时间排序**：会话组按命中时间而非创建时间。**性能**：打开面板不再全量 warm/预取；设置侧栏、会话选择器、最近搜索增加 containment；移除常驻 rAF 采样与入场动画。详见 [CHANGELOG.md](CHANGELOG.md)。 |
 
 ## 功能
 
@@ -93,7 +94,7 @@
 
 ### 方式一：从 Release 安装（推荐）
 
-1. 打开 [Releases](https://github.com/BR-PC/dsh-flash-anchor/releases)，下载最新的 `flash-anchor-x.y.z.tgz`。
+1. 打开 [Releases](https://github.com/BR-PC/dsh-flash-anchor/releases)，下载最新的 [`flash-anchor-2.0.1.tgz`](https://github.com/BR-PC/dsh-flash-anchor/releases/download/v2.0.1/flash-anchor-2.0.1.tgz)。
 2. 在 DSH 中安装该 tgz：
    - **桌面端**：设置 → 插件 → 安装本地插件 / 插件管理器，选择下载的 tgz；或
    - **命令行/Agent**：调用插件管理器安装 `install_bundle`，目标填 `file:<tgz 绝对路径>`。
