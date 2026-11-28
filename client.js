@@ -532,7 +532,7 @@ window.__ModuleLoader__.load({
    re-render an offscreen buffer on every frame and is the single biggest
    cause of dropped frames while this dialog is open. */
 .ds-backdrop{position:absolute;inset:0;background:radial-gradient(1100px 720px at 18% 8%,rgba(14,165,233,.16),transparent 62%),radial-gradient(900px 640px at 86% 92%,rgba(37,99,235,.12),transparent 60%),rgba(6,9,16,.72);animation:ds-fade .18s ease}
-.ds-modal{position:relative;display:flex;flex-direction:column;width:min(1200px,94vw);height:min(860px,92vh);border-radius:26px;overflow:hidden;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l2,#8ea0c0) 48%,transparent);/* Opaque on purpose: even 2% transparency makes Chromium blend this
+.ds-modal{position:relative;isolation:isolate;contain:layout paint;will-change:transform;display:flex;flex-direction:column;width:min(1200px,94vw);height:min(860px,92vh);border-radius:26px;overflow:hidden;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l2,#8ea0c0) 48%,transparent);/* Opaque on purpose: even 2% transparency makes Chromium blend this
    1200x860 surface with the backdrop on every frame while the list scrolls,
    and a 120px-blur shadow adds a second large layer. Cost without benefit. */
   background:var(--dsw-alias-bg-overlay,#121620);box-shadow:0 30px 70px rgba(8,12,22,.34),0 2px 8px rgba(8,12,22,.18);contain:layout paint style;animation:ds-pop .22s cubic-bezier(.2,.85,.25,1)}
@@ -3169,7 +3169,9 @@ window.__ModuleLoader__.load({
             action: 'search',
             q: text,
             scope: active.scopeMode === 'session' ? active.selectedSession : 'all',
-            workspace: String(active.workspace || ''),
+            // A scoped Session is explicit; sending the workspace chip as a
+            // filter made sessions whose cwd differed disappear from results.
+            workspace: active.scopeMode === 'session' ? '' : String(active.workspace || ''),
             long: active.long === true ? '1' : '0',
             types: active.types.join(','),
             ext: suffix,

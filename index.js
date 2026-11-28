@@ -2018,7 +2018,10 @@ class SearchIndex {
     return this.records.filter((record) => {
       const id = record.header.id
       if (scope && id !== scope) return false
-      if (workspace && (record.header.cwd ?? '') !== workspace) return false
+      // A scoped Session is chosen explicitly; its workspace chip is only
+      // context. Filtering it by cwd made a Session with a different/null cwd
+      // vanish from its own search.
+      if (!scope && workspace && (record.header.cwd ?? '') !== workspace) return false
       const meta = this.surfaces.get(id)
       // A shell without kinds is unknown, not empty: keep it.
       if (meta && Array.isArray(meta.kinds) && meta.kinds.length > 0) {
