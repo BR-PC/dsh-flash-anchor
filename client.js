@@ -2890,24 +2890,9 @@ window.__ModuleLoader__.load({
       // Tell the Host which shards this filter set can reach, so it can decode
       // them in the 300 ms the reader spends before pressing Enter. The search
       // never waits for this; a miss is recorded as `prefetch-miss`.
-      React.useEffect(() => {
-        if (!stateReady) return
-        const timer = window.setTimeout(() => {
-          apiPost({ action: 'prefetch' }, {
-            selection: {
-              scope: scopeMode === 'session' ? selectedSession || 'all' : 'all',
-              workspace: String(workspace || ''),
-              types,
-              long,
-            },
-          })
-            .then((payload) => {
-              if (payload && payload.prefetch) setPrefetch(payload.prefetch)
-            })
-            .catch(() => {})
-        }, 260)
-        return () => window.clearTimeout(timer)
-      }, [stateReady, scopeMode, selectedSession, workspace, types, long])
+      // No prefetch on open: decoding every shard the default filters can reach
+      // was what made the panel hitch before the reader typed anything. The
+      // search mounts only the shards it actually needs.
 
       // While shards are being decoded, poll the Host and show the progress.
       React.useEffect(() => {
@@ -3249,12 +3234,17 @@ window.__ModuleLoader__.load({
               if (!alive || !payload.index) return
               const next = Number(payload.index.pending) || 0
               setIndexStatus((current) => ({ ...current, ...payload.index }))
-              if (next < pendingRef.current) {
+              if (next === 0) {
+                if (pendingRef.current > 0) {
+                  pendingRef.current = 0
+                  setProgress({ pending: 0 })
+                  // One final refresh when the warm pass finishes. Re-running
+                  // on every decrement fired the same query dozens of times.
+                  void runSearch(undefined, true, undefined, { auto: true, silent: true })
+                }
+              } else if (next < pendingRef.current) {
                 pendingRef.current = next
                 setProgress({ pending: next })
-                void runSearch(undefined, true, undefined, { auto: true, silent: true })
-              } else if (next === 0) {
-                setProgress({ pending: 0 })
               }
             })
             .catch(() => {})

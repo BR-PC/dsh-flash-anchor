@@ -1336,7 +1336,8 @@ class SearchIndex {
   async listSessions() {
     await this.ensureReady()
     const started = Date.now()
-    await this.reloadSessions(false)
+    // Opening the panel must see sessions created since the last list.
+    await this.reloadSessions(true)
     if (this.titlePromise && this.titles.size === 0) {
       // Cosmetic data must never gate the listing; the Client re-reads it.
       await Promise.race([this.titlePromise.catch(() => {}), new Promise((resolve) => setTimeout(resolve, 250))])
@@ -1485,9 +1486,10 @@ class SearchIndex {
 
     let scopeMissing = false
     if (scope && !this.recordById.get(scope)) {
-      // An unknown session id must read as "this session is gone", never as
-      // "this session has no matches".
-      scopeMissing = true
+      // A session created after the 30 s cached list is missing here. Refresh
+      // once before declaring it gone, or a scoped search silently returns 0.
+      await this.reloadSessions(true)
+      if (!this.recordById.get(scope)) scopeMissing = true
     }
     // Route first (metadata only), then mount: a session that holds no requested
     // kind is never read from disk at all.
